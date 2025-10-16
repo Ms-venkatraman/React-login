@@ -3,9 +3,32 @@ import { Link } from "react-router-dom"
 
 const LoginForm = () => {
   const [pass,setPass]=useState(true)
-  
+  const [errormsg,setErrormsg]=useState("");
+  const [logind,setLogind]=useState({mail:"",pass:""})
+
+  let authuser=localStorage.getItem("userdata");
+  let authendicateuser=JSON.parse(authuser)
   let remember=()=>{
     setPass(!pass)
+  }
+  const getlogindata=(e)=>{
+    setLogind({...logind,[e.target.name]:e.target.value.toLowerCase()})
+  }
+ 
+  
+  const handelsubmit=(e)=>{
+    e.preventDefault()
+    const validation=()=>{
+    if(logind.mail=="" && logind.pass=="") return"enter value"
+    if(logind.mail!=authendicateuser.mail) return "enter valid username"
+    if(logind.pass!=authendicateuser.password) return "enter valid password" 
+    return ""
+    }
+   if(validation()) return setErrormsg(validation)
+    alert("sucessfully login")
+    setLogind({mail:"",pass:""})
+    setErrormsg("")
+    
   }
   return (<>
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
@@ -13,31 +36,36 @@ const LoginForm = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
           <p className="text-gray-600">Sign in to your account</p>
+          <p className="text-red-600 text-2xl">{errormsg}</p>
         </div>
         
-        <form method="Post">
+        <form onSubmit={handelsubmit} method="Post">
           <div className="space-y-6">
             <div>
-              <label htmlFor='username' className="block text-sm font-medium text-gray-700 mb-2">
-                Username
+              <label  className="block text-sm font-medium text-gray-700 mb-2">
+                Mail
               </label>
               <input 
-                type="text" 
-                name="username"
+                type="email" 
+                name="mail"
+                value={logind.mail}
+                onChange={getlogindata}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 outline-none"
-                placeholder="Enter your username" required
+                placeholder="Enter your E-mail"
               />
             </div>
             
             <div>
-              <label htmlFor="pass" className="block text-sm font-medium text-gray-700 mb-2">
+              <label  className="block text-sm font-medium text-gray-700 mb-2">
                 Password
               </label>
               <input 
                 type={pass?"password":"text"} 
                 name="pass"
+                value={logind.pass}
+                onChange={getlogindata}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 outline-none"
-                placeholder="Enter your password" required
+                placeholder="Enter your password" 
               />
             </div>
             
